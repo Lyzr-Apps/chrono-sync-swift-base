@@ -1,0 +1,18 @@
+{
+  "workflow_id": "oss_temporal_intelligence_workflow",
+  "workflow_type": "single_agent",
+  "created_at": "2026-02-06T00:00:00Z",
+  "agents": [
+    {
+      "agent_id": "6985f473276124fcff3c33e1",
+      "agent_name": "OSS Temporal Intelligence Agent",
+      "node_id": "oss_temporal_agent",
+      "agent_type": "single",
+      "status": "active"
+    }
+  ],
+  "workflow_structure": {
+    "pattern": "single_agent",
+    "flow": "input -> oss_temporal_agent -> output"
+  }
+}

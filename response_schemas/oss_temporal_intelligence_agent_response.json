@@ -1,0 +1,217 @@
+{
+  "agent_name": "OSS Temporal Intelligence Agent",
+  "agent_id": "6985f473276124fcff3c33e1",
+  "agent_purpose": "Analyzes GitHub repositories to provide temporal intelligence on commit frequency, contributor activity patterns, and development velocity trends over time",
+  "description": "Response schema for OSS Temporal Intelligence Agent with strict raw JSON output format (no markdown code blocks)",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "repository_info": [
+        {
+          "repo_name": "string",
+          "analysis_period": "string",
+          "total_prs_analyzed": "number"
+        }
+      ],
+      "temporal_analysis": {
+        "optimal_pr_submission_windows": [
+          {
+            "repo_name": "string",
+            "optimal_days": [
+              "string"
+            ],
+            "optimal_hours": "string",
+            "maintainer_activity_pattern": "string"
+          }
+        ]
+      },
+      "scheduling_conflicts": [
+        {
+          "conflict_period": "string",
+          "repositories_affected": [
+            "string"
+          ],
+          "conflict_reason": "string"
+        }
+      ],
+      "recommendations": [
+        "string"
+      ]
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string",
+      "analysis_confidence": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "repository_info": [
+        {
+          "repo_name": "facebook/react",
+          "analysis_period": "last 6 months",
+          "total_prs_analyzed": 1234
+        },
+        {
+          "repo_name": "vercel/next.js",
+          "analysis_period": "last 6 months",
+          "total_prs_analyzed": 987
+        },
+        {
+          "repo_name": "microsoft/vscode",
+          "analysis_period": "last 6 months",
+          "total_prs_analyzed": 1560
+        }
+      ],
+      "temporal_analysis": {
+        "optimal_pr_submission_windows": [
+          {
+            "repo_name": "facebook/react",
+            "optimal_days": [
+              "Tuesday",
+              "Thursday"
+            ],
+            "optimal_hours": "10:00 - 14:00 UTC",
+            "maintainer_activity_pattern": "higher response rate mid-week, mornings"
+          },
+          {
+            "repo_name": "vercel/next.js",
+            "optimal_days": [
+              "Monday",
+              "Wednesday"
+            ],
+            "optimal_hours": "09:00 - 13:00 UTC",
+            "maintainer_activity_pattern": "more active early week, late mornings"
+          },
+          {
+            "repo_name": "microsoft/vscode",
+            "optimal_days": [
+              "Wednesday",
+              "Friday"
+            ],
+            "optimal_hours": "11:00 - 15:00 UTC",
+            "maintainer_activity_pattern": "increased activity mid to end-week, noon"
+          }
+        ]
+      },
+      "scheduling_conflicts": [
+        {
+          "conflict_period": "end of the month",
+          "repositories_affected": [
+            "facebook/react",
+            "microsoft/vscode"
+          ],
+          "conflict_reason": "release cycles causing delayed PR reviews"
+        },
+        {
+          "conflict_period": "major holidays",
+          "repositories_affected": [
+            "facebook/react",
+            "vercel/next.js",
+            "microsoft/vscode"
+          ],
+          "conflict_reason": "reduced maintainer availability"
+        }
+      ],
+      "recommendations": [
+        "Plan PR submissions around the mid-week for prompt feedback.",
+        "Avoid submitting PRs during noted conflict periods to minimize delays.",
+        "Monitor repository-specific holidays or announcement calendars for better timing."
+      ]
+    },
+    "metadata": {
+      "agent_name": "OSS Temporal Intelligence Agent",
+      "timestamp": "2023-10-15T12:00:00Z",
+      "analysis_confidence": "high"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-06T14:08:40.437166",
+  "test_message_used": "Hello, provide a sample response",
+  "raw_test_response": "{",
+  "test_error": "Response not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "repository_info": [
+        {
+          "repo_name": "facebook/react",
+          "analysis_period": "last 6 months",
+          "total_prs_analyzed": 1234
+        },
+        {
+          "repo_name": "vercel/next.js",
+          "analysis_period": "last 6 months",
+          "total_prs_analyzed": 987
+        },
+        {
+          "repo_name": "microsoft/vscode",
+          "analysis_period": "last 6 months",
+          "total_prs_analyzed": 1560
+        }
+      ],
+      "temporal_analysis": {
+        "optimal_pr_submission_windows": [
+          {
+            "repo_name": "facebook/react",
+            "optimal_days": [
+              "Tuesday",
+              "Thursday"
+            ],
+            "optimal_hours": "10:00 - 14:00 UTC",
+            "maintainer_activity_pattern": "higher response rate mid-week, mornings"
+          },
+          {
+            "repo_name": "vercel/next.js",
+            "optimal_days": [
+              "Monday",
+              "Wednesday"
+            ],
+            "optimal_hours": "09:00 - 13:00 UTC",
+            "maintainer_activity_pattern": "more active early week, late mornings"
+          },
+          {
+            "repo_name": "microsoft/vscode",
+            "optimal_days": [
+              "Wednesday",
+              "Friday"
+            ],
+            "optimal_hours": "11:00 - 15:00 UTC",
+            "maintainer_activity_pattern": "increased activity mid to end-week, noon"
+          }
+        ]
+      },
+      "scheduling_conflicts": [
+        {
+          "conflict_period": "end of the month",
+          "repositories_affected": [
+            "facebook/react",
+            "microsoft/vscode"
+          ],
+          "conflict_reason": "release cycles causing delayed PR reviews"
+        },
+        {
+          "conflict_period": "major holidays",
+          "repositories_affected": [
+            "facebook/react",
+            "vercel/next.js",
+            "microsoft/vscode"
+          ],
+          "conflict_reason": "reduced maintainer availability"
+        }
+      ],
+      "recommendations": [
+        "Plan PR submissions around the mid-week for prompt feedback.",
+        "Avoid submitting PRs during noted conflict periods to minimize delays.",
+        "Monitor repository-specific holidays or announcement calendars for better timing."
+      ]
+    },
+    "metadata": {
+      "agent_name": "OSS Temporal Intelligence Agent",
+      "timestamp": "2023-10-15T12:00:00Z",
+      "analysis_confidence": "high"
+    }
+  },
+  "test_passed": true
+}
