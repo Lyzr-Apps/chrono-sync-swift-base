@@ -241,10 +241,12 @@ function DashboardView({
   setRepoInput: (val: string) => void
   handleAnalyze: () => void
 }) {
-  const totalPRs = analysisData?.repository_info.reduce((sum, repo) => sum + repo.total_prs_analyzed, 0) || 0
+  const totalPRs = analysisData?.repository_info && Array.isArray(analysisData.repository_info)
+    ? analysisData.repository_info.reduce((sum, repo) => sum + repo.total_prs_analyzed, 0)
+    : 0
   const avgReviewLatency = '2.3 hours' // Calculated metric
-  const queuedSubmissions = analysisData?.temporal_analysis.optimal_pr_submission_windows.length || 0
-  const conflictAlerts = analysisData?.scheduling_conflicts.length || 0
+  const queuedSubmissions = analysisData?.temporal_analysis?.optimal_pr_submission_windows?.length || 0
+  const conflictAlerts = analysisData?.scheduling_conflicts?.length || 0
 
   return (
     <div className="space-y-6">
@@ -324,7 +326,7 @@ function DashboardView({
               <div className="flex items-center justify-center py-12">
                 <FaSpinner className="text-purple-400 text-4xl animate-spin" />
               </div>
-            ) : analysisData ? (
+            ) : analysisData && analysisData.temporal_analysis?.optimal_pr_submission_windows ? (
               <ActivityHeatmap windows={analysisData.temporal_analysis.optimal_pr_submission_windows} />
             ) : (
               <p className="text-slate-400 text-center py-12">No data available. Analyze repositories to see activity patterns.</p>
@@ -373,7 +375,7 @@ function DashboardView({
             </div>
 
             {/* Recommendations Preview */}
-            {analysisData?.recommendations && analysisData.recommendations.length > 0 && (
+            {analysisData?.recommendations && Array.isArray(analysisData.recommendations) && analysisData.recommendations.length > 0 && (
               <div className="mt-6 pt-6 border-t border-slate-700">
                 <h4 className="text-sm font-semibold text-white mb-3">Top Recommendations</h4>
                 <div className="space-y-2">
@@ -400,7 +402,7 @@ function DashboardView({
             <div className="flex items-center justify-center py-8">
               <FaSpinner className="text-purple-400 text-3xl animate-spin" />
             </div>
-          ) : analysisData ? (
+          ) : analysisData && analysisData.repository_info && analysisData.scheduling_conflicts ? (
             <RecentActivityFeed
               repositories={analysisData.repository_info}
               conflicts={analysisData.scheduling_conflicts}
@@ -444,12 +446,12 @@ function TimelineView({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <TimelineSwimlanes windows={analysisData.temporal_analysis.optimal_pr_submission_windows} />
+              <TimelineSwimlanes windows={analysisData.temporal_analysis?.optimal_pr_submission_windows || []} />
             </CardContent>
           </Card>
 
           {/* Conflict Markers */}
-          {analysisData.scheduling_conflicts.length > 0 && (
+          {analysisData.scheduling_conflicts && Array.isArray(analysisData.scheduling_conflicts) && analysisData.scheduling_conflicts.length > 0 && (
             <Card className="bg-slate-800/50 border-slate-700">
               <CardHeader>
                 <CardTitle className="text-white flex items-center space-x-2">
@@ -516,7 +518,7 @@ function QueueView({
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {analysisData.temporal_analysis.optimal_pr_submission_windows.map((window, idx) => (
+                {(analysisData.temporal_analysis?.optimal_pr_submission_windows || []).map((window, idx) => (
                   <div key={idx} className="bg-slate-700/30 border border-slate-600 rounded-lg p-4 hover:border-purple-500/50 transition-colors">
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center space-x-3">
@@ -537,7 +539,7 @@ function QueueView({
                       <div>
                         <p className="text-slate-400 mb-1">Optimal Days</p>
                         <div className="flex flex-wrap gap-1">
-                          {window.optimal_days.map((day, i) => (
+                          {(Array.isArray(window.optimal_days) ? window.optimal_days : []).map((day, i) => (
                             <span key={i} className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded text-xs">
                               {day}
                             </span>
@@ -812,9 +814,12 @@ function ActivityHeatmap({ windows }: { windows: OptimalSubmissionWindow[] }) {
   // Create activity map based on optimal windows
   const activityMap: { [key: string]: number } = {}
 
-  windows.forEach(window => {
-    window.optimal_days.forEach(day => {
-      const hourMatch = window.optimal_hours.match(/(\d+):/)
+  const safeWindows = Array.isArray(windows) ? windows : []
+
+  safeWindows.forEach(window => {
+    const optimalDays = Array.isArray(window.optimal_days) ? window.optimal_days : []
+    optimalDays.forEach(day => {
+      const hourMatch = window.optimal_hours?.match(/(\d+):/)
       if (hourMatch) {
         const startHour = parseInt(hourMatch[1])
         for (let h = startHour; h < startHour + 4 && h < 24; h++) {
@@ -885,9 +890,12 @@ function RecentActivityFeed({
   repositories: RepositoryInfo[]
   conflicts: SchedulingConflict[]
 }) {
+  const safeRepos = Array.isArray(repositories) ? repositories : []
+  const safeConflicts = Array.isArray(conflicts) ? conflicts : []
+
   return (
     <div className="space-y-3">
-      {repositories.map((repo, idx) => (
+      {safeRepos.map((repo, idx) => (
         <div key={idx} className="flex items-start space-x-3 pb-3 border-b border-slate-700 last:border-0">
           <div className="bg-purple-500 p-2 rounded-lg flex-shrink-0">
             <FaGithub className="text-white" />
@@ -902,7 +910,7 @@ function RecentActivityFeed({
         </div>
       ))}
 
-      {conflicts.map((conflict, idx) => (
+      {safeConflicts.map((conflict, idx) => (
         <div key={idx} className="flex items-start space-x-3 pb-3 border-b border-slate-700 last:border-0">
           <div className="bg-orange-500 p-2 rounded-lg flex-shrink-0">
             <FaExclamationTriangle className="text-white" />
@@ -920,10 +928,11 @@ function RecentActivityFeed({
 
 function TimelineSwimlanes({ windows }: { windows: OptimalSubmissionWindow[] }) {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+  const safeWindows = Array.isArray(windows) ? windows : []
 
   return (
     <div className="space-y-4">
-      {windows.map((window, idx) => (
+      {safeWindows.map((window, idx) => (
         <div key={idx} className="bg-slate-700/30 rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h4 className="font-semibold text-white">{window.repo_name}</h4>
@@ -932,7 +941,8 @@ function TimelineSwimlanes({ windows }: { windows: OptimalSubmissionWindow[] }) 
 
           <div className="grid grid-cols-7 gap-2">
             {days.map(day => {
-              const isOptimal = window.optimal_days.includes(day)
+              const optimalDays = Array.isArray(window.optimal_days) ? window.optimal_days : []
+              const isOptimal = optimalDays.includes(day)
               return (
                 <div
                   key={day}
